@@ -72,7 +72,7 @@ const HouseholdInfo = ({ household }) => {
           id: citizen.citizen_id,
           name: citizen.full_name,
           household: citizen.household,
-          gender: editedCitizen.gender,
+          gender: (citizen.gender && citizen.gender.toLowerCase() === "male") ? "Nam" : "Nữ",
           birthYear: new Date(citizen.birth_date).getFullYear(),
           hometown: citizen.origin_place,
           cccd: citizen.id_card_number,
