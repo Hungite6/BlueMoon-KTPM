@@ -188,21 +188,19 @@ def contribution_status_check(request):
     all_statuses = []
 
     for household in households:
-        try:
-            status_obj = ContributionStatus.objects.get(household=household, code=collection)
-            serializer = ContributionStatusSerializer(status_obj)
-            all_statuses.append(serializer.data)
-        except ContributionStatus.DoesNotExist:
-            # Nếu chưa nộp, trả về thông tin hộ + trạng thái CHƯA NỘP
-            status_data = {
-                'household_id': household.household_id,
-                'block_name': household.block_name,
-                'room_number': household.room_number,
-                'owner_name': household.owner_name,
-                'code': collection.code,
-                'collection_name': collection.name,
-                'status': 'CHƯA NỘP'
-            }
-            all_statuses.append(status_data)
+        paid = Contribution.objects.filter(
+            household=household,
+            code=collection
+        ).exists()
+
+        all_statuses.append({
+            'household_id': household.household_id,
+            'block_name': household.block_name,
+            'room_number': household.room_number,
+            'owner_name': household.owner_name,
+            'code': collection.code,
+            'collection_name': collection.name,
+            'status': 'ĐÃ NỘP' if paid else 'CHƯA NỘP'
+        })
 
     return Response(all_statuses, status=status.HTTP_200_OK)
